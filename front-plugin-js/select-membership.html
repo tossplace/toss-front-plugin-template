@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/getPriceText.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Select Membership - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      sdk.template.renderSelectGridPage({
+        title: '회원권을 선택해주세요',
+        subtitle: '여러 개를 함께 고를 수 있어요',
+        options: MEMBERSHIPS.map((item) => ({
+          id: item.id,
+          title: `${item.name}\n${getPriceText(item.price)}`,
+        })),
+        cta: {
+          submit: {
+            text: '다음',
+            onClick: async (selectedIds) => {
+              if (!selectedIds || selectedIds.length === 0) {
+                sdk.template.openToast({ message: '회원권을 선택해주세요', icon: 'error' });
+                return;
+              }
+
+              await setCart({ membershipIds: selectedIds.slice() });
+              location.href = './select-catalog-items.html';
+            },
+          },
+        },
+        onBack: () => {
+          location.href = './input-phone.html?mode=pay';
+        },
+      });
+    </script>
+  </body>
+</html>

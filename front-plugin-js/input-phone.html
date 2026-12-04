@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Input Phone - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      const MODE = new URLSearchParams(location.search).get('mode') === 'pay' ? 'pay' : 'enter';
+
+      sdk.template.renderInputPage({
+        type: 'phone',
+        top: {
+          title: '휴대폰 번호를 입력해주세요',
+          subtitle: '회원 확인을 위해',
+        },
+        input: {
+          placeholder: '전화번호 입력',
+        },
+        navbarButton: {
+          label: '처음으로',
+          onClick: () => {
+            location.href = './index.html';
+          },
+        },
+        onSubmit: async () => {
+          if (MODE !== 'pay') {
+            location.href = './result-member-entered.html';
+            return;
+          }
+
+          await resetCart();
+          location.href = './select-membership.html';
+        },
+        onBack: () => {
+          location.href = './index.html';
+        },
+      });
+    </script>
+  </body>
+</html>

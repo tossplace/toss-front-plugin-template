@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Use Point - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      (async () => {
+        const cart = await getCart();
+        const usable = Math.min(MEMBER.points, getCartTotalPrice(cart));
+
+        sdk.template.renderUsePointPage({
+          points: [{ name: '회원 포인트', amount: MEMBER.points }],
+          summary: {
+            pointUsedAmount: usable,
+            paymentAmount: getCartTotalPrice(cart) - usable,
+          },
+          cta: {
+            cancel: {
+              onClick: async () => {
+                await setCart({ pointUsed: 0 });
+                location.href = './order-payment.html';
+              },
+            },
+            submit: {
+              onClick: async () => {
+                await setCart({ pointUsed: usable });
+                location.href = './order-payment.html';
+              },
+            },
+          },
+          onBack: () => {
+            location.href = './select-catalog-items.html';
+          },
+        });
+      })();
+    </script>
+  </body>
+</html>
