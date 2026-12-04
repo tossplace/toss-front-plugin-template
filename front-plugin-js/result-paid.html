@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Result Paid - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      (async () => {
+        const cart = await getCart();
+        const canPrint = cart.paymentKey != null;
+
+        const printReceipt = async () => {
+          try {
+            await sdk.printer.printReceipt({
+              paymentKey: cart.paymentKey,
+              count: 1,
+              orderInfo: {
+                orderItems: getCartItemLines(cart).map((item) => ({
+                  count: 1,
+                  menu: { title: item.name, originPrice: item.price, selectOptions: [] },
+                  discounts: [],
+                })),
+                discounts: cart.pointUsed ? [{ title: '포인트 사용', price: cart.pointUsed }] : [],
+              },
+              additionalText: `${MEMBER.name} 회원님 감사합니다`,
+            });
+          } catch (error) {
+            console.error('영수증 출력 실패:', error);
+          }
+        };
+
+        const goIdle = async () => {
+          await clearCart();
+          location.href = './index.html';
+        };
+
+        sdk.template.renderResultPage({
+          type: 'text',
+          text: '',
+          title: '',
+          description: canPrint ? '영수증을 출력할까요?' : '포인트로 결제했어요',
+          timerMs: 10000,
+          onTimeout: () => goIdle(),
+          buttons: canPrint ? [{ label: '영수증 출력', onClick: () => printReceipt() }] : undefined,
+        });
+      })();
+    </script>
+  </body>
+</html>

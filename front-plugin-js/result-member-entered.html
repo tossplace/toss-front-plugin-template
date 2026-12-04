@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <title>Result Member Entered - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      sdk.template.renderResultPage({
+        type: 'text',
+        text: '🏋️',
+        title: `${MEMBER.name}님, 환영합니다!`,
+        description: `이용가능일 ${MEMBER.remainDays}일 남았어요\n(${MEMBER.expireAt}까지)`,
+        timerMs: 5000,
+        onTimeout: () => {
+          location.href = './index.html';
+        },
+      });
+    </script>
+  </body>
+</html>

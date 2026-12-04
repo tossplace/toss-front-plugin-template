@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Order Payment - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      let paying = false;
+
+      const requestPayment = async (cart) => {
+        if (paying) {
+          return;
+        }
+        paying = true;
+
+        try {
+          const price = Math.max(getCartTotalPrice(cart) - cart.pointUsed, 0);
+
+          if (price <= 0) {
+            await setCart({ paymentKey: null });
+            location.href = './result-paid.html';
+            return;
+          }
+
+          const paymentKey = `kiosk-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          const tax = Math.floor(price / 11);
+
+          const result = await sdk.payment.requestPayment({
+            paymentKey,
+            tax,
+            supplyValue: price - tax,
+            tip: 0,
+            timeoutMs: 60000,
+            localeCode: 'ko',
+          });
+
+          if (result.type !== 'SUCCESS') {
+            sdk.template.openToast({
+              message: result.type === 'TIMEOUT' ? '결제 시간이 초과됐어요' : '결제가 취소됐어요',
+              icon: 'error',
+            });
+            return;
+          }
+
+          await setCart({ paymentKey });
+          location.href = './result-paid.html';
+        } catch (error) {
+          console.error('결제 실패:', error);
+          sdk.template.openToast({ message: '결제 요청에 실패했어요', icon: 'error' });
+        } finally {
+          paying = false;
+        }
+      };
+
+      (async () => {
+        const cart = await getCart();
+
+        sdk.template.renderOrderPage({
+          order: {
+            items: getCartItemLines(cart).map((item) => ({
+              label: item.name,
+              quantity: 1,
+              value: item.price,
+            })),
+            discounts: cart.pointUsed ? [{ label: '포인트 사용', value: cart.pointUsed }] : [],
+            summary: { totalAmount: getCartTotalPrice(cart) },
+          },
+          onClick: () => requestPayment(cart),
+          onBack: () => {
+            location.href = checkUsePointEnable(cart, MEMBER.points) ? './use-point.html' : './select-catalog-items.html';
+          },
+        });
+      })();
+    </script>
+  </body>
+</html>

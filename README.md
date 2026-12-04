@@ -14,21 +14,8 @@
 | 템플릿 폴더 이름             | 사용 언어      | 주요 용도                                  |
 |:----------------------|:-----------|:---------------------------------------|
 | **`front-plugin-js`** | Javascript | 프론트 플러그인의 기본 기능이 예시로 구현되어있는 자바스크립트 템플릿 |
-
-예제 코드는 다음과 같은 파일들로 구성되어 있습니다:
-
-### 2-1. front-plugin-js
-
-```
-.
-├─ global.css    # 전역 스타일
-├─ index.html    # 진입점
-├─ home.html     # 대기 화면
-├─ onboarding.html # 온보딩 화면
-├─ order.html    # 주문 내역 화면
-└─ sdk.js        # SDK 유틸리티
-```
-
+| **`front-plugin-multipad-js`** | Javascript | 멀티패드 연동 예제 |
+| **`front-plugin-websocket-js`** | Javascript | WebSocket 통신 예제 |
 
 ## 3. 시작하기
 

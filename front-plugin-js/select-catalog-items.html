@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://static.toss.im/tds/43.9.4/css/tds.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://static.toss.im/tps/others.css" />
+    <link rel="stylesheet" type="text/css" href="./global.css" />
+    <script src="https://cdn.tossplace.com/toss-front-sdk/v0/index.js"></script>
+    <script src="./sdk.js"></script>
+    <script src="./utils/dummy.js"></script>
+    <script src="./utils/getPriceText.js"></script>
+    <script src="./utils/cart.js"></script>
+    <title>Select Catalog Items - Toss Front SDK</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      sdk.template.renderSelectGridPage({
+        title: '추가로 구매하실\n용품이 있나요?',
+        subtitle: '회원들이 많이 찾는 인기 상품',
+        options: CATALOG_ITEMS.map((item) => ({
+          id: item.id,
+          title: `${item.name}\n${getPriceText(item.price)}`,
+        })),
+        cta: {
+          submit: {
+            text: '다음',
+            onClick: async (selectedIds) => {
+              const cart = await setCart({ itemIds: selectedIds ? selectedIds.slice() : [] });
+              location.href = checkUsePointEnable(cart, MEMBER.points) ? './use-point.html' : './order-payment.html';
+            },
+          },
+        },
+        onBack: () => {
+          location.href = './select-membership.html';
+        },
+      });
+    </script>
+  </body>
+</html>
